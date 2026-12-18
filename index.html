@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131d">
+  <title>Reel Good — Movie Recommender</title>
+  <style>
+    :root { color-scheme: dark; --bg:#10131d; --panel:#191e2b; --line:#2c3445; --text:#f5f4f0; --muted:#a8afbf; --gold:#f1c66d; --mint:#9ce3c0; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 50% -20%,#34324a 0,transparent 55%),var(--bg); color:var(--text); font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif }
+    .wrap { max-width:1020px; margin:0 auto; padding:42px 22px 64px }
+    header { text-align:center; margin:8px 0 28px }
+    .eyebrow { color:var(--mint); letter-spacing:.16em; text-transform:uppercase; font-size:12px; font-weight:750 }
+    h1 { margin:8px 0; font-size:clamp(38px,7vw,64px); letter-spacing:-.055em; line-height:1.04 }
+    h1 span { color:var(--gold) }
+    .intro { max-width:590px; margin:12px auto 0; color:var(--muted) }
+    .searchbox { background:rgba(25,30,43,.92); border:1px solid var(--line); border-radius:20px; padding:18px; box-shadow:0 22px 65px #0004 }
+    .queryrow { display:flex; gap:10px }
+    input,select,button { font:inherit }
+    #query { flex:1; min-width:0; padding:15px 16px; color:var(--text); background:#10141f; border:1px solid #3a4357; border-radius:12px; outline:none }
+    #query:focus,select:focus { border-color:var(--mint); box-shadow:0 0 0 3px #9ce3c025 }
+    #submit { border:0; border-radius:12px; padding:0 21px; color:#14221d; background:var(--mint); font-weight:750; cursor:pointer }
+    #submit:hover { filter:brightness(1.07) }
+    .filters { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin-top:12px }
+    select { background:#10141f; color:var(--text); border:1px solid #3a4357; border-radius:10px; padding:9px 12px }
+    .hint { color:var(--muted); font-size:13px }
+    .chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:15px }
+    .chip { color:#d9dfeb; background:#242b3b; border:1px solid #394256; border-radius:99px; padding:7px 11px; cursor:pointer; font-size:13px }
+    .chip:hover { border-color:var(--mint); color:var(--mint) }
+    .results-head { display:flex; justify-content:space-between; align-items:end; margin:30px 2px 13px }
+    h2 { margin:0; font-size:21px; letter-spacing:-.02em }
+    #count { color:var(--muted); font-size:13px }
+    .answer { grid-column:1/-1; white-space:normal; background:#20283a; border:1px solid #3d4c62; border-radius:14px; padding:16px 18px; color:#e5ebf4; } .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px }
+    .card { position:relative; overflow:hidden; background:linear-gradient(135deg,#1b2130,#171b27); border:1px solid var(--line); border-radius:16px; padding:17px }
+    .cardtop { display:flex; align-items:flex-start; justify-content:space-between; gap:12px }
+    .title { margin:0; font-size:19px; line-height:1.25; letter-spacing:-.025em }
+    .year { color:var(--muted); font-size:14px; font-weight:500 }
+    .rating { flex:none; color:var(--gold); background:#3a3122; border-radius:8px; padding:4px 8px; font-size:13px; font-weight:750 }
+    .genres { color:var(--mint); font-size:12px; margin-top:5px }
+    .overview { margin:13px 0 11px; color:#d7dbe4; font-size:14px }
+    .meta { border-top:1px solid #303747; padding-top:9px; color:var(--muted); font-size:12px }
+    .reason { display:inline-block; color:#e9d8a9; background:#332f26; border-radius:99px; padding:4px 9px; font-size:11px; margin-top:10px }
+    .review { color:#aeb6c6; font-size:12px; font-style:italic; margin:10px 0 0 }
+    .empty { grid-column:1/-1; padding:30px; border:1px dashed #465066; border-radius:16px; text-align:center; color:var(--muted) }
+    .status { color:var(--muted); text-align:center; padding:24px }
+    footer { text-align:center; color:#7f8798; font-size:12px; padding-top:26px }
+    @media(max-width:650px) { .wrap{padding:28px 15px 45px}.queryrow{flex-direction:column}#submit{padding:13px}.grid{grid-template-columns:1fr}.results-head{align-items:center} }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">A little help with movie night</div>
+      <h1>Reel <span>Good</span></h1>
+      <p class="intro">Describe the movie you’re in the mood for, pick a genre, or name a film you already love. Get thoughtful picks from a handpicked collection.</p>
+    </header>
+    <section class="searchbox" aria-label="Movie preferences">
+      <form id="form">
+        <div class="queryrow">
+          <input id="query" maxlength="400" placeholder="Try “hopeful space adventure” or “like Inception”" autocomplete="off">
+          <button id="submit" type="submit">Find my movies <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="filters">
+          <label class="hint" for="genre">Genre</label>
+          <select id="genre"><option value="">Any genre</option><option>Action</option><option>Adventure</option><option>Animation</option><option>Comedy</option><option>Crime</option><option>Drama</option><option>Family</option><option>Fantasy</option><option>History</option><option>Horror</option><option>Mystery</option><option>Music</option><option>Romance</option><option>Sci-Fi</option><option>Thriller</option></select>
+          <label class="hint" for="sort">Order</label>
+          <select id="sort"><option value="match">Best match</option><option value="rating">Top rated</option></select>
+          <span class="hint">Filter</span>
+        </div>
+      </form>
+      <div class="chips" aria-label="Try an example">
+        <button class="chip" type="button" data-query="a funny animated movie for the whole family">Funny & family friendly</button>
+        <button class="chip" type="button" data-query="hopeful sci-fi adventure">Hopeful sci-fi</button>
+        <button class="chip" type="button" data-query="clever twisty thriller">Clever thriller</button>
+        <button class="chip" type="button" data-query="something like Interstellar">Like Interstellar</button>
+      </div>
+    </section>
+    <div class="results-head"><h2 id="heading">Tonight’s picks</h2><span id="count"></span></div>
+    <section id="results" class="grid" aria-live="polite"><div class="status">Finding a few good ones…</div></section>
+    <footer>Matched from a curated collection of 32 movies. Ratings are approximate, and the movie notes are written for this demo.</footer>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const form = $('form');
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function card(movie) {
+      return `<article class="card"><div class="cardtop"><div><h3 class="title">${escapeHtml(movie.title)} <span class="year">(${movie.year})</span></h3><div class="genres">${escapeHtml(movie.genre)}</div></div><div class="rating">★ ${movie.rating}</div></div><p class="overview">${escapeHtml(movie.overview)}</p><div class="meta"><b>Cast:</b> ${escapeHtml(movie.cast)}</div><div class="reason">${escapeHtml(movie.reason)}</div><p class="review"><b>Why it stands out:</b> ${escapeHtml(movie.review)}</p></article>`;
+    }
+    async function search() {
+      const q = $('query').value.trim();
+      const genre = $('genre').value;
+      const sort = $('sort').value;
+      $('heading').textContent = q ? `Picks for “${q.slice(0, 52)}${q.length > 52 ? '…' : ''}”` : genre ? `${genre} picks` : 'Tonight’s picks';
+      $('results').innerHTML = '<div class="status">Finding a few good ones…</div>';
+      $('count').textContent = '';
+      const params = new URLSearchParams({q, genre, sort});
+      try {
+        const response = await fetch(`/api/recommend?${params}`);
+        if (!response.ok) throw new Error('Could not load recommendations');
+        const data = await response.json();
+        $('count').textContent = `${data.results.length} picks · ${data.count} movies in the collection`;
+        $('results').innerHTML = data.results.length ? data.results.map(card).join('') : '<div class="empty">No movies found. Try a broader mood or genre.</div>';
+      } catch (error) {
+        $('results').innerHTML = '<div class="empty">Could not reach the local app. Check that its terminal window is still open, then refresh.</div>';
+      }
+    }
+    form.addEventListener('submit', (event) => { event.preventDefault(); search(); });
+    $('genre').addEventListener('change', search);
+    $('sort').addEventListener('change', search);
+    document.querySelectorAll('[data-query]').forEach(button => button.addEventListener('click', () => { $('query').value = button.dataset.query; search(); }));
+    search();
+  </script>
+</body>
+</html>
