@@ -6,7 +6,7 @@ This browser app uses the supplied 32 movie catalogue with Sentence Transformers
 
 1. Open this complete folder in VS Code and open Terminal > New Terminal.
 2. Install dependencies: `python -m pip install -r requirements.txt`
-3. Create a Gemini API key in Google AI Studio. In PowerShell, set it for this terminal session: `$env:GOOGLE_API_KEY='paste-your-key-here'`
+3. Create a Gemini API key in Google AI Studio. In PowerShell, set the environment variable GOOGLE_API_KEY for this terminal session; do not paste the real key into project files.
 4. Start the app: `python movie_recommender.py`
 5. The first start downloads the embedding model. The app opens in your browser when ready. Keep the terminal open.
 
@@ -19,3 +19,5 @@ Each new terminal needs the API key set again. Never commit or share your key. T
 - `index.html` — browser UI
 - `requirements.txt` — Python packages
 - `Run Movie Recommender.bat` — Windows launcher (expects `GOOGLE_API_KEY` already set)
+
+Click **Movie details & trailer** on a recommendation to open its own detail page. Each page links to YouTube results for that movie's title, year, and official trailer query. Pick the official trailer result from the studio or distributor when available.

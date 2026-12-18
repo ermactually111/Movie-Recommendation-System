@@ -42,6 +42,8 @@
     .meta { border-top:1px solid #303747; padding-top:9px; color:var(--muted); font-size:12px }
     .reason { display:inline-block; color:#e9d8a9; background:#332f26; border-radius:99px; padding:4px 9px; font-size:11px; margin-top:10px }
     .review { color:#aeb6c6; font-size:12px; font-style:italic; margin:10px 0 0 }
+    .details-link { display:inline-block; margin-top:13px; color:var(--mint); text-decoration:none; font-weight:700; font-size:13px }
+    .details-link:hover { text-decoration:underline }
     .empty { grid-column:1/-1; padding:30px; border:1px dashed #465066; border-radius:16px; text-align:center; color:var(--muted) }
     .status { color:var(--muted); text-align:center; padding:24px }
     footer { text-align:center; color:#7f8798; font-size:12px; padding-top:26px }
@@ -85,7 +87,8 @@
     const form = $('form');
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     function card(movie) {
-      return `<article class="card"><div class="cardtop"><div><h3 class="title">${escapeHtml(movie.title)} <span class="year">(${movie.year})</span></h3><div class="genres">${escapeHtml(movie.genre)}</div></div><div class="rating">★ ${movie.rating}</div></div><p class="overview">${escapeHtml(movie.overview)}</p><div class="meta"><b>Cast:</b> ${escapeHtml(movie.cast)}</div><div class="reason">${escapeHtml(movie.reason)}</div><p class="review"><b>Why it stands out:</b> ${escapeHtml(movie.review)}</p></article>`;
+      const detailUrl = `/movie?title=${encodeURIComponent(movie.title)}`;
+      return `<article class="card"><div class="cardtop"><div><h3 class="title">${escapeHtml(movie.title)} <span class="year">(${movie.year})</span></h3><div class="genres">${escapeHtml(movie.genre)}</div></div><div class="rating">★ ${movie.rating}</div></div><p class="overview">${escapeHtml(movie.overview)}</p><div class="meta"><b>Cast:</b> ${escapeHtml(movie.cast)}</div><div class="reason">${escapeHtml(movie.reason)}</div><p class="review"><b>Why it stands out:</b> ${escapeHtml(movie.review)}</p><a class="details-link" href="${detailUrl}">Movie details & trailer →</a></article>`;
     }
     async function search() {
       const q = $('query').value.trim();
